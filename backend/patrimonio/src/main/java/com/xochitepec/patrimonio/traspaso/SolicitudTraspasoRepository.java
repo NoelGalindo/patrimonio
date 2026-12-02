@@ -27,4 +27,8 @@ public interface SolicitudTraspasoRepository
               and d.bienMueble.id in :bienIds
             """)
     List<String> inventariosEnSolicitudPendiente(@Param("bienIds") Collection<Long> bienIds);
+
+    /** Si el bien aparece en cualquier solicitud de traspaso (de cualquier estatus). */
+    @Query("select count(d) > 0 from SolicitudTraspasoDetalle d where d.bienMueble.id = :bienId")
+    boolean bienEnTraspasos(@Param("bienId") Long bienId);
 }

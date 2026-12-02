@@ -13,6 +13,7 @@ import {
     Tabs,
     TextField,
     Tooltip,
+    Typography,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
@@ -26,7 +27,7 @@ import useDebounce from "../hooks/useDebounce";
 import { bienesApi } from "../api/endpoints";
 import { CLAVES_TIPO, TIPOS_BIEN, columnasDe } from "../bienes/tiposBien";
 import valorCampo from "../bienes/valorCampo";
-import { formatoMoneda } from "../utils/formato";
+import { formatoFecha, formatoMoneda } from "../utils/formato";
 import AreaSelect from "../components/AreaSelect";
 import Aviso from "../components/Aviso";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -199,6 +200,19 @@ export default function Inventario() {
                             bien.depreciacion?.valorLibros != null ? formatoMoneda(bien.depreciacion.valorLibros) : "—",
                     },
                     ...(esUsuario ? [] : [{ id: "area", label: "Área", render: (bien) => bien.area?.nombre }]),
+                    {
+                        id: "modificacion",
+                        label: "Última modificación",
+                        soloEscritorio: true,
+                        render: (bien) => (
+                            <>
+                                {formatoFecha(bien.actualizadoEn)}
+                                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                                    {bien.actualizadoPor?.nombreCompleto ?? "—"}
+                                </Typography>
+                            </>
+                        ),
+                    },
                 ]}
                 filas={filas}
                 cargando={cargando}

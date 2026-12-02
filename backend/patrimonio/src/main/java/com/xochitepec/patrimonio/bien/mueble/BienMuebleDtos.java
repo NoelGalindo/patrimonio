@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
+import com.xochitepec.patrimonio.traspaso.TraspasoDtos.UsuarioRef;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -62,7 +63,8 @@ public final class BienMuebleDtos {
             String modelo, String serie, String especificaciones, String ubicacion, String estado,
             String servidorPublico, String cargo, LocalDate fechaResguardo, String documentoSoporte,
             String noFactura, String expedidaPor, LocalDate fechaFactura, BigDecimal costo, AreaRef area, CuentaRef cuentaContable,
-            DepreciacionResumen depreciacion, boolean activo, Instant creadoEn, Instant actualizadoEn) {
+            DepreciacionResumen depreciacion, boolean activo, Instant creadoEn, UsuarioRef creadoPor,
+            Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
         public static BienMuebleResponse from(BienMueble b, DepreciacionResumen depreciacion) {
             return new BienMuebleResponse(b.getId(), b.getNoControlInventario(), b.getDescripcion(), b.getMarca(),
@@ -70,7 +72,7 @@ public final class BienMuebleDtos {
                     b.getServidorPublico(), b.getCargo(), b.getFechaResguardo(), b.getDocumentoSoporte(),
                     b.getNoFactura(), b.getExpedidaPor(), b.getFechaFactura(), b.getCosto(),
                     AreaRef.from(b.getArea()),
-                    CuentaRef.from(b.getCuentaContable()), depreciacion, b.isActivo(), b.getCreadoEn(), b.getActualizadoEn());
+                    CuentaRef.from(b.getCuentaContable()), depreciacion, b.isActivo(), b.getCreadoEn(), UsuarioRef.of(b.getCreadoPor()), b.getActualizadoEn(), UsuarioRef.of(b.getActualizadoPor()));
         }
     }
 }

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
+import com.xochitepec.patrimonio.traspaso.TraspasoDtos.UsuarioRef;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -82,7 +83,8 @@ public final class BienInmuebleDtos {
             BigDecimal valorTerreno, BigDecimal valorConstruccion, BigDecimal valorTotal,
             BigDecimal superficieConstruccion, BigDecimal superficiePredio, AreaRef area, CuentaRef cuentaContable,
             DepreciacionResumen depreciacion, boolean activo,
-            Instant creadoEn, Instant actualizadoEn) {
+            Instant creadoEn, UsuarioRef creadoPor,
+            Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
         public static BienInmuebleResponse from(BienInmueble b, DepreciacionResumen depreciacion) {
             return new BienInmuebleResponse(b.getId(), b.getNoExpediente(), b.getFechaRevision(), b.getColonia(),
@@ -92,7 +94,7 @@ public final class BienInmuebleDtos {
                     b.getValorTerreno(), b.getValorConstruccion(), b.getValorTotal(), b.getSuperficieConstruccion(),
                     b.getSuperficiePredio(), AreaRef.from(b.getArea()),
                     CuentaRef.from(b.getCuentaContable()), depreciacion, b.isActivo(), b.getCreadoEn(),
-                    b.getActualizadoEn());
+                    UsuarioRef.of(b.getCreadoPor()), b.getActualizadoEn(), UsuarioRef.of(b.getActualizadoPor()));
         }
     }
 }

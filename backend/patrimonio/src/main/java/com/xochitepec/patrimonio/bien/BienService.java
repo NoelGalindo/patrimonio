@@ -2,6 +2,7 @@ package com.xochitepec.patrimonio.bien;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -11,6 +12,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xochitepec.patrimonio.bien.historial.AccionHistorial;
+import com.xochitepec.patrimonio.bien.historial.BienHistorial;
+import com.xochitepec.patrimonio.bien.historial.HistorialService;
 import com.xochitepec.patrimonio.catalogo.Area;
 import com.xochitepec.patrimonio.catalogo.AreaRepository;
 import com.xochitepec.patrimonio.common.ApiException;
@@ -35,13 +39,15 @@ public abstract class BienService<E extends BienBase> {
     protected final AreaRepository areas;
     protected final CurrentUser currentUser;
     protected final DepreciacionService depreciacion;
+    protected final HistorialService historial;
 
     protected BienService(BienRepository<E> repo, AreaRepository areas, CurrentUser currentUser,
-            DepreciacionService depreciacion) {
+            DepreciacionService depreciacion, HistorialService historial) {
         this.repo = repo;
         this.areas = areas;
         this.currentUser = currentUser;
         this.depreciacion = depreciacion;
+        this.historial = historial;
     }
 
     /** Nombre para mensajes de error ("Bien mueble", "Vehículo"...). */
@@ -93,16 +99,25 @@ public abstract class BienService<E extends BienBase> {
     public E crear(E bien, Long areaId, Long cuentaContableId) {
         bien.setArea(area(areaId));
         bien.setCuentaContable(depreciacion.cuentaAsignable(cuentaContableId, tipoContable()));
-        bien.setCreadoPor(currentUser.get().id());
-        return repo.saveAndFlush(bien);
+        bien.setCreadoPor(historial.usuarioActual());
+        bien.setActualizadoPor(bien.getCreadoPor());
+        E guardado = repo.saveAndFlush(bien);
+        historial.registrar(guardado, tipoContable(), AccionHistorial.ALTA, "Alta del bien", List.of());
+        return guardado;
     }
 
     @Transactional
     public E actualizar(Long id, Long areaId, Long cuentaContableId, Consumer<E> cambios) {
         E bien = obtener(id);
+        Map<String, String> antes = HistorialService.foto(bien);
         cambios.accept(bien);
         bien.setArea(area(areaId));
         bien.setCuentaContable(depreciacion.cuentaAsignable(cuentaContableId, tipoContable()));
+        List<BienHistorial.Cambio> diferencias = HistorialService.diferencias(antes, HistorialService.foto(bien));
+        // Guardar sin cambios no deja rastro ni cambia la "última modificación"
+        if (!diferencias.isEmpty()) {
+            historial.registrar(bien, tipoContable(), AccionHistorial.EDICION, null, diferencias);
+        }
         return repo.saveAndFlush(bien);
     }
 
@@ -125,7 +140,38 @@ public abstract class BienService<E extends BienBase> {
     /** Baja lógica: el bien deja de aparecer en el inventario activo pero se conserva el registro. */
     @Transactional
     public void darDeBaja(Long id) {
-        obtener(id).setActivo(false);
+        E bien = obtener(id);
+        if (!bien.isActivo()) {
+            return;
+        }
+        bien.setActivo(false);
+        historial.registrar(bien, tipoContable(), AccionHistorial.BAJA, "Baja del bien", List.of());
+    }
+
+    /**
+     * Elimina para siempre un bien dado de baja (solo ADMINISTRADOR, lo controla el controlador).
+     * Antes deja constancia con la justificación y la foto de sus datos; su historial se conserva.
+     */
+    @Transactional
+    public void eliminarDefinitivamente(Long id, String justificacion) {
+        E bien = obtener(id);
+        if (bien.isActivo()) {
+            throw ApiException.conflicto("Solo se pueden eliminar bienes dados de baja; primero dalo de baja");
+        }
+        validarEliminacion(bien);
+        historial.registrarEliminacion(bien, tipoContable(), justificacion);
+        repo.delete(bien);
+        repo.flush();
+    }
+
+    /** Restricciones propias del tipo de bien para eliminarlo (p. ej. traspasos). */
+    protected void validarEliminacion(E bien) {
+    }
+
+    /** Historial del bien, del más reciente al más antiguo (mismas reglas de visibilidad que el detalle). */
+    @Transactional(readOnly = true)
+    public List<HistorialService.HistorialResponse> historial(Long id) {
+        return historial.listar(tipoContable(), obtener(id).getId());
     }
 
     /** Un bien de otra área se reporta como inexistente (404) para no revelar su existencia. */

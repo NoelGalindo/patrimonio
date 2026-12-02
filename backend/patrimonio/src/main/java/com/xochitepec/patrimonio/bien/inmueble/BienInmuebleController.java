@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.xochitepec.patrimonio.bien.inmueble.BienInmuebleDtos.BienInmuebleRequest;
 import com.xochitepec.patrimonio.bien.inmueble.BienInmuebleDtos.BienInmuebleResponse;
+import com.xochitepec.patrimonio.bien.historial.EliminadosController.EliminarRequest;
+import com.xochitepec.patrimonio.bien.historial.HistorialService;
 import com.xochitepec.patrimonio.common.PageResponse;
 import com.xochitepec.patrimonio.depreciacion.CalculadoraDepreciacion.PeriodoAnual;
 
@@ -66,6 +68,20 @@ public class BienInmuebleController {
     @GetMapping("/{id}/depreciacion")
     public List<PeriodoAnual> depreciacion(@PathVariable Long id) {
         return service.calendario(id);
+    }
+
+    /** Historial de cambios del bien: alta, ediciones campo por campo, bajas y traspasos. */
+    @GetMapping("/{id}/historial")
+    public List<HistorialService.HistorialResponse> historial(@PathVariable Long id) {
+        return service.historial(id);
+    }
+
+    /** Eliminación definitiva de un bien dado de baja, con justificación. Solo el administrador. */
+    @PostMapping("/{id}/eliminar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public void eliminarDefinitivamente(@PathVariable Long id, @Valid @RequestBody EliminarRequest req) {
+        service.eliminarDefinitivamente(id, req.justificacion());
     }
 
     @DeleteMapping("/{id}")

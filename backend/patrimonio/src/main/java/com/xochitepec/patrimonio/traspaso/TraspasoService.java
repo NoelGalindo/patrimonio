@@ -30,6 +30,10 @@ import com.xochitepec.patrimonio.traspaso.TraspasoDtos.TraspasoResponse;
 import com.xochitepec.patrimonio.usuario.UsuarioRepository;
 
 import jakarta.persistence.criteria.Predicate;
+import com.xochitepec.patrimonio.bien.historial.AccionHistorial;
+import com.xochitepec.patrimonio.bien.historial.HistorialService;
+import com.xochitepec.patrimonio.depreciacion.TipoBienContable;
+
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -50,6 +54,7 @@ public class TraspasoService {
     private final FolioService folios;
     private final ValeTraspasoPdfService valePdf;
     private final CurrentUser currentUser;
+    private final HistorialService historial;
 
     @Transactional(readOnly = true)
     public PageResponse<TraspasoResponse> listar(EstatusTraspaso estatus, Pageable pageable) {
@@ -160,6 +165,11 @@ public class TraspasoService {
         String titularDestino = titular(s.getAreaDestino());
 
         LocalDate hoy = LocalDate.now(ZONA);
+        // El folio se asigna primero para anotarlo en el historial; si algo falla, todo se revierte
+        s.setAnioFolio(hoy.getYear());
+        s.setFolio(folios.siguiente(hoy.getYear()));
+        String evento = "Traspaso autorizado, folio %03d/%d: %s → %s".formatted(s.getFolio(), s.getAnioFolio(),
+                s.getAreaOrigen().getNombre(), s.getAreaDestino().getNombre());
         for (SolicitudTraspasoDetalle d : s.getDetalles()) {
             BienMueble b = d.getBienMueble();
             // Pudo cambiar desde que se solicitó (edición o baja hecha por Patrimonio)
@@ -168,16 +178,17 @@ public class TraspasoService {
                         + " ya no está activo en el área origen; rechaza la solicitud o corrígela");
             }
             d.tomarSnapshot(b);
+            Map<String, String> antes = HistorialService.foto(b);
             b.setArea(s.getAreaDestino());
             // El resguardo pasa al titular del área destino
             b.setServidorPublico(titularDestino);
             b.setCargo("Titular de " + s.getAreaDestino().getNombre());
             b.setFechaResguardo(hoy);
+            historial.registrar(b, TipoBienContable.MUEBLE, AccionHistorial.TRASPASO, evento,
+                    HistorialService.diferencias(antes, HistorialService.foto(b)));
         }
         s.setTitularOrigen(titularOrigen);
         s.setTitularDestino(titularDestino);
-        s.setAnioFolio(hoy.getYear());
-        s.setFolio(folios.siguiente(hoy.getYear()));
         resolver(s, EstatusTraspaso.AUTORIZADA, comentario, currentUser.get());
         return TraspasoResponse.from(s);
     }

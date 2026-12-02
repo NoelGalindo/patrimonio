@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
+import com.xochitepec.patrimonio.traspaso.TraspasoDtos.UsuarioRef;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -72,7 +73,8 @@ public final class VehiculoDtos {
             String emisor, LocalDate fechaFactura, String folioFactura, BigDecimal valorFactura,
             String propiedad, String condiciones, AreaRef area, CuentaRef cuentaContable,
             DepreciacionResumen depreciacion, boolean activo,
-            Instant creadoEn, Instant actualizadoEn) {
+            Instant creadoEn, UsuarioRef creadoPor,
+            Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
         public static VehiculoResponse from(Vehiculo v, DepreciacionResumen depreciacion) {
             return new VehiculoResponse(v.getId(), v.getNumero(), v.getNoEconomico(), v.getNoInventario(),
@@ -81,7 +83,7 @@ public final class VehiculoDtos {
                     v.getDocumentacion(), v.getEmisor(), v.getFechaFactura(), v.getFolioFactura(),
                     v.getValorFactura(), v.getPropiedad(), v.getCondiciones(),
                     AreaRef.from(v.getArea()),
-                    CuentaRef.from(v.getCuentaContable()), depreciacion, v.isActivo(), v.getCreadoEn(), v.getActualizadoEn());
+                    CuentaRef.from(v.getCuentaContable()), depreciacion, v.isActivo(), v.getCreadoEn(), UsuarioRef.of(v.getCreadoPor()), v.getActualizadoEn(), UsuarioRef.of(v.getActualizadoPor()));
         }
     }
 }

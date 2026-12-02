@@ -89,4 +89,14 @@ public class BienMueble extends BienBase {
     public String descripcionFechaBase() {
         return "la fecha de factura";
     }
+
+    @Override
+    public String identificador() {
+        return noControlInventario;
+    }
+
+    @Override
+    public String descripcionCorta() {
+        return descripcion;
+    }
 }

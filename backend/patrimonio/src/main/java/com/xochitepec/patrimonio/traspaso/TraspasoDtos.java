@@ -28,6 +28,10 @@ public final class TraspasoDtos {
     }
 
     public record UsuarioRef(Long id, String nombreCompleto) {
+
+        public static UsuarioRef of(com.xochitepec.patrimonio.usuario.Usuario u) {
+            return u == null ? null : new UsuarioRef(u.getId(), u.getNombreCompleto());
+        }
     }
 
     public record BienTraspasoResponse(Long bienId, String noInventario, String descripcion, String marca,

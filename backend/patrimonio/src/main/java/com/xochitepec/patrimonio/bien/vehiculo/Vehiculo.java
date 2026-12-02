@@ -99,4 +99,14 @@ public class Vehiculo extends BienBase {
     public String descripcionFechaBase() {
         return "la fecha de factura";
     }
+
+    @Override
+    public String identificador() {
+        return noInventario;
+    }
+
+    @Override
+    public String descripcionCorta() {
+        return (marca + " " + (version == null ? "" : version) + " " + (modelo == null ? "" : modelo)).trim();
+    }
 }

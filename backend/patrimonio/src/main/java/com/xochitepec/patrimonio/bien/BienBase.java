@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 import com.xochitepec.patrimonio.catalogo.Area;
 import com.xochitepec.patrimonio.depreciacion.CuentaContable;
+import com.xochitepec.patrimonio.usuario.Usuario;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.FetchType;
@@ -42,8 +43,15 @@ public abstract class BienBase {
     @Column(nullable = false)
     private boolean activo = true;
 
-    @Column(name = "creado_por", updatable = false)
-    private Long creadoPor;
+    /** Quién capturó el bien. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "creado_por", updatable = false)
+    private Usuario creadoPor;
+
+    /** Quién hizo la última modificación (edición, baja o traspaso). */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "actualizado_por")
+    private Usuario actualizadoPor;
 
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
@@ -56,6 +64,12 @@ public abstract class BienBase {
 
     /** Fecha desde la que se cuenta la depreciación (fecha de factura o de adquisición). */
     public abstract LocalDate fechaBaseDepreciacion();
+
+    /** Número que identifica al bien (inventario o expediente). */
+    public abstract String identificador();
+
+    /** Descripción breve para listados y bitácoras. */
+    public abstract String descripcionCorta();
 
     /** Nombre del valor para mensajes ("el costo", "el valor de construcción"...). */
     public abstract String descripcionValorDepreciable();

@@ -102,4 +102,14 @@ public class BienInmueble extends BienBase {
     public String descripcionFechaBase() {
         return "la fecha de adquisición";
     }
+
+    @Override
+    public String identificador() {
+        return noExpediente;
+    }
+
+    @Override
+    public String descripcionCorta() {
+        return denominacion;
+    }
 }

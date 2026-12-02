@@ -26,6 +26,15 @@ export const bienesApi = {
     actualizar: (tipo, id, body) => api(`/bienes/${tipo}/${id}`, { method: "PUT", body }),
     darDeBaja: (tipo, id) => api(`/bienes/${tipo}/${id}`, { method: "DELETE" }),
     depreciacion: (tipo, id) => api(`/bienes/${tipo}/${id}/depreciacion`),
+    // Solo ADMINISTRADOR, y solo bienes dados de baja
+    eliminarDefinitivamente: (tipo, id, justificacion) =>
+        api(`/bienes/${tipo}/${id}/eliminar`, { method: "POST", body: { justificacion } }),
+};
+
+// ---------- Bitácora de bienes eliminados (solo ADMINISTRADOR) ----------
+export const eliminadosApi = {
+    listar: () => api("/admin/bienes-eliminados"),
+    historial: (id) => api(`/admin/bienes-eliminados/${id}/historial`),
 };
 
 // ---------- Cuentas contables CONAC (edición solo ADMINISTRADOR) ----------
