@@ -112,4 +112,9 @@ public class BienInmueble extends BienBase {
     public String descripcionCorta() {
         return denominacion;
     }
+
+    @Override
+    public String origenFechaBase() {
+        return fechaAdquisicion == null ? null : "ADQUISICION";
+    }
 }

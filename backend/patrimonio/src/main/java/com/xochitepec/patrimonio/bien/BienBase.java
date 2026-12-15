@@ -65,6 +65,11 @@ public abstract class BienBase {
     /** Fecha desde la que se cuenta la depreciación (fecha de factura o de adquisición). */
     public abstract LocalDate fechaBaseDepreciacion();
 
+    /** De dónde sale la fecha base de la depreciación (FACTURA, RESGUARDO, ADQUISICION...). */
+    public String origenFechaBase() {
+        return fechaBaseDepreciacion() == null ? null : "FACTURA";
+    }
+
     /** Número que identifica al bien (inventario o expediente). */
     public abstract String identificador();
 

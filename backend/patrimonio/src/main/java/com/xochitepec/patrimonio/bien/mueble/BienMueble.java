@@ -77,7 +77,13 @@ public class BienMueble extends BienBase {
 
     @Override
     public LocalDate fechaBaseDepreciacion() {
-        return fechaFactura;
+        // Sin factura (p. ej. bienes antiguos "SIN FACTURA DE LA COMPRA") se toma la fecha de resguardo
+        return fechaFactura != null ? fechaFactura : fechaResguardo;
+    }
+
+    @Override
+    public String origenFechaBase() {
+        return fechaFactura != null ? "FACTURA" : fechaResguardo != null ? "RESGUARDO" : null;
     }
 
     @Override
@@ -87,7 +93,7 @@ public class BienMueble extends BienBase {
 
     @Override
     public String descripcionFechaBase() {
-        return "la fecha de factura";
+        return "la fecha de factura o de resguardo";
     }
 
     @Override

@@ -97,12 +97,18 @@ public abstract class BienService<E extends BienBase> {
 
     @Transactional
     public E crear(E bien, Long areaId, Long cuentaContableId) {
+        return crear(bien, areaId, cuentaContableId, "Alta del bien");
+    }
+
+    /** Alta con una descripción propia en el historial (p. ej. "Alta por importación de Excel"). */
+    @Transactional
+    public E crear(E bien, Long areaId, Long cuentaContableId, String descripcionHistorial) {
         bien.setArea(area(areaId));
         bien.setCuentaContable(depreciacion.cuentaAsignable(cuentaContableId, tipoContable()));
         bien.setCreadoPor(historial.usuarioActual());
         bien.setActualizadoPor(bien.getCreadoPor());
         E guardado = repo.saveAndFlush(bien);
-        historial.registrar(guardado, tipoContable(), AccionHistorial.ALTA, "Alta del bien", List.of());
+        historial.registrar(guardado, tipoContable(), AccionHistorial.ALTA, descripcionHistorial, List.of());
         return guardado;
     }
 

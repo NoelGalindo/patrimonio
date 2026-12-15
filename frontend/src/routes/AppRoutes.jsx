@@ -14,6 +14,7 @@ import Transferencias from "../pages/Transferencias";
 import Usuarios from "../pages/Usuarios";
 import Configuracion from "../pages/Configuracion";
 import Depreciacion from "../pages/Depreciacion";
+import ImportarInventario from "../pages/ImportarInventario";
 
 const { ADMINISTRADOR, PATRIMONIO } = ROLES;
 
@@ -52,6 +53,7 @@ export default function AppRoutes() {
                 {/* Solo Patrimonio captura bienes */}
                 <Route element={<ProtectedRoute roles={[PATRIMONIO]} />}>
                     <Route path="/dashboard/altas" element={<Altas />} />
+                    <Route path="/dashboard/importar" element={<ImportarInventario />} />
                 </Route>
 
                 <Route element={<ProtectedRoute roles={[PATRIMONIO, ADMINISTRADOR]} />}>

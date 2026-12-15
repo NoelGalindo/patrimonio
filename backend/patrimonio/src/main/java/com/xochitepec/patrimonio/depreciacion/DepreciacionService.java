@@ -88,7 +88,7 @@ public class DepreciacionService {
         }
         Depreciacion d = programa(bien, regla).orElseThrow();
         BigDecimal acumulada = d.acumuladaAl(hoy);
-        return new DepreciacionResumen(d.valor(), d.porcentajeAnual(), d.depreciacionAnual(), d.fechaInicio(),
+        return new DepreciacionResumen(d.valor(), bien.fechaBaseDepreciacion(), bien.origenFechaBase(), d.porcentajeAnual(), d.depreciacionAnual(), d.fechaInicio(),
                 d.fechaFin(), d.delAnio(hoy.getYear()), acumulada, d.valor().subtract(acumulada),
                 d.totalmenteDepreciadoAl(hoy), null);
     }

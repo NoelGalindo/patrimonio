@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
+import UploadFileIcon from "@mui/icons-material/UploadFileOutlined";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
@@ -127,6 +128,11 @@ export default function Inventario() {
                         onClick={() => setTraspaso({ key: Date.now(), bienes: seleccion })}
                     >
                         Solicitar traspaso{seleccion.length > 0 ? ` (${seleccion.length})` : ""}
+                    </Button>
+                )}
+                {esPatrimonio && tipo === "muebles" && (
+                    <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => navigate("/dashboard/importar")}>
+                        Cargar desde Excel
                     </Button>
                 )}
                 {esPatrimonio && (

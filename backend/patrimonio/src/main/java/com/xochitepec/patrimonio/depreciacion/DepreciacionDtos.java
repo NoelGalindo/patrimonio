@@ -48,12 +48,12 @@ public final class DepreciacionDtos {
      * Depreciación de un bien a la fecha de consulta. Si no se puede calcular, los montos
      * vienen vacíos y {@code motivo} explica qué falta.
      */
-    public record DepreciacionResumen(BigDecimal valorOriginal, BigDecimal porcentajeAnual,
-            BigDecimal depreciacionAnual, LocalDate fechaInicio, LocalDate fechaFin, BigDecimal depreciacionEjercicio,
+    public record DepreciacionResumen(BigDecimal valorOriginal, LocalDate fechaBase, String origenFechaBase,
+            BigDecimal porcentajeAnual, BigDecimal depreciacionAnual, LocalDate fechaInicio, LocalDate fechaFin, BigDecimal depreciacionEjercicio,
             BigDecimal acumulada, BigDecimal valorLibros, Boolean totalmenteDepreciado, String motivo) {
 
         public static DepreciacionResumen sinCalculo(String motivo) {
-            return new DepreciacionResumen(null, null, null, null, null, null, null, null, null, motivo);
+            return new DepreciacionResumen(null, null, null, null, null, null, null, null, null, null, null, motivo);
         }
     }
 

@@ -50,14 +50,16 @@ export async function api(path, { method = "GET", body, params, blob = false } =
     const token = tokenStorage.get();
     const headers = {};
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    // FormData (subir archivos) se envía tal cual: el navegador pone el Content-Type multipart
+    const esFormulario = body instanceof FormData;
+    if (body !== undefined && !esFormulario) headers["Content-Type"] = "application/json";
 
     let res;
     try {
         res = await fetch(construirUrl(path, params), {
             method,
             headers,
-            body: body !== undefined ? JSON.stringify(body) : undefined,
+            body: body === undefined ? undefined : esFormulario ? body : JSON.stringify(body),
         });
     } catch {
         throw new ApiError(0, "No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.");

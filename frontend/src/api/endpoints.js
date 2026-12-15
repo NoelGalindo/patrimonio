@@ -31,6 +31,16 @@ export const bienesApi = {
         api(`/bienes/${tipo}/${id}/eliminar`, { method: "POST", body: { justificacion } }),
 };
 
+// ---------- Carga de inventario desde Excel (solo PATRIMONIO) ----------
+export const importacionApi = {
+    analizar: (archivo) => {
+        const datos = new FormData();
+        datos.append("archivo", archivo);
+        return api("/importaciones/muebles/analizar", { method: "POST", body: datos });
+    },
+    confirmar: (body) => api("/importaciones/muebles/confirmar", { method: "POST", body }),
+};
+
 // ---------- Bitácora de bienes eliminados (solo ADMINISTRADOR) ----------
 export const eliminadosApi = {
     listar: () => api("/admin/bienes-eliminados"),

@@ -45,6 +45,10 @@ export default function DepreciacionBien({ tipo, bien }) {
                 {calculable && (
                     <>
                         <Dato label="Valor a depreciar">{formatoMoneda(d.valorOriginal)}</Dato>
+                        <Dato label="Fecha base">
+                            {formatoFecha(d.fechaBase)}
+                            {d.origenFechaBase === "RESGUARDO" && " (de resguardo, sin factura)"}
+                        </Dato>
                         <Dato label="Depreciación anual">{formatoMoneda(d.depreciacionAnual)}</Dato>
                         <Dato label="Periodo de depreciación">
                             {formatoFecha(d.fechaInicio)} – {d.fechaFin ? formatoFecha(d.fechaFin) : "—"}

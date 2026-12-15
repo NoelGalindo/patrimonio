@@ -44,6 +44,17 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.BAD_REQUEST, "La petición tiene un formato inválido");
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> archivoGrande(Exception ex) {
+        return respuesta(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo es demasiado grande (máximo 10 MB)");
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ErrorResponse> archivoInvalido(Exception ex) {
+        return respuesta(HttpStatus.BAD_REQUEST, "Adjunta un archivo de Excel válido");
+    }
+
     @ExceptionHandler(DisabledException.class)
     public ResponseEntity<ErrorResponse> deshabilitado(DisabledException ex) {
         return respuesta(HttpStatus.UNAUTHORIZED, "El usuario está desactivado");
