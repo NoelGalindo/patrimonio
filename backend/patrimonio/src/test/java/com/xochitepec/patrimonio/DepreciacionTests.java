@@ -82,16 +82,13 @@ class DepreciacionTests {
     @Test
     void altaExigeCuentaValidaParaElTipoDeBien() throws Exception {
         String patrimonio = bearer(login("patrimonio@x.mx"));
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON)
-                .content(computadora("A-1", null)).header(HttpHeaders.AUTHORIZATION, patrimonio))
+        mvc.perform(AltaMueble.con(computadora("A-1", null)).header(HttpHeaders.AUTHORIZATION, patrimonio))
                 .andExpect(status().isBadRequest());
         // Cuenta de vehículos en un bien mueble
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON)
-                .content(computadora("A-2", cuenta("1.2.4.4.1"))).header(HttpHeaders.AUTHORIZATION, patrimonio))
+        mvc.perform(AltaMueble.con(computadora("A-2", cuenta("1.2.4.4.1"))).header(HttpHeaders.AUTHORIZATION, patrimonio))
                 .andExpect(status().isBadRequest());
         // Cuenta sin vida útil definida
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON)
-                .content(computadora("A-3", cuenta("1.2.4.5"))).header(HttpHeaders.AUTHORIZATION, patrimonio))
+        mvc.perform(AltaMueble.con(computadora("A-3", cuenta("1.2.4.5"))).header(HttpHeaders.AUTHORIZATION, patrimonio))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensaje", Matchers.containsString("vida útil")));
     }
@@ -227,8 +224,7 @@ class DepreciacionTests {
 
     /** Computadora de $30,000 facturada el 15-ago-2026 en el área A. */
     private long crearComputadora() throws Exception {
-        MvcResult r = mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON)
-                .content(computadora("PC-1", cuenta("1.2.4.1.3")))
+        MvcResult r = mvc.perform(AltaMueble.con(computadora("PC-1", cuenta("1.2.4.1.3")))
                 .header(HttpHeaders.AUTHORIZATION, bearer(login("patrimonio@x.mx"))))
                 .andExpect(status().isCreated()).andReturn();
         return idDe(r);

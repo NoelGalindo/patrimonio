@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import com.xochitepec.patrimonio.archivo.ArchivoService.ArchivoRef;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
@@ -82,18 +83,18 @@ public final class BienInmuebleDtos {
             String observaciones, String documentacion, String claveCatastral, LocalDate fechaUltimoAvaluo,
             BigDecimal valorTerreno, BigDecimal valorConstruccion, BigDecimal valorTotal,
             BigDecimal superficieConstruccion, BigDecimal superficiePredio, AreaRef area, CuentaRef cuentaContable,
-            DepreciacionResumen depreciacion, boolean activo,
+            DepreciacionResumen depreciacion, ArchivoRef documento, boolean activo,
             Instant creadoEn, UsuarioRef creadoPor,
             Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
-        public static BienInmuebleResponse from(BienInmueble b, DepreciacionResumen depreciacion) {
+        public static BienInmuebleResponse from(BienInmueble b, DepreciacionResumen depreciacion, ArchivoRef documento) {
             return new BienInmuebleResponse(b.getId(), b.getNoExpediente(), b.getFechaRevision(), b.getColonia(),
                     b.getCalle(), b.getDenominacion(), b.getTipoUso(), b.getMedidasColindancias(), b.getLatitud(),
                     b.getLongitud(), b.getPropietarios(), b.getFechaAdquisicion(), b.getFojas(),
                     b.getObservaciones(), b.getDocumentacion(), b.getClaveCatastral(), b.getFechaUltimoAvaluo(),
                     b.getValorTerreno(), b.getValorConstruccion(), b.getValorTotal(), b.getSuperficieConstruccion(),
                     b.getSuperficiePredio(), AreaRef.from(b.getArea()),
-                    CuentaRef.from(b.getCuentaContable()), depreciacion, b.isActivo(), b.getCreadoEn(),
+                    CuentaRef.from(b.getCuentaContable()), depreciacion, documento, b.isActivo(), b.getCreadoEn(),
                     UsuarioRef.of(b.getCreadoPor()), b.getActualizadoEn(), UsuarioRef.of(b.getActualizadoPor()));
         }
     }

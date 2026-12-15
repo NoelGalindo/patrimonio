@@ -26,6 +26,34 @@ export const bienesApi = {
     actualizar: (tipo, id, body) => api(`/bienes/${tipo}/${id}`, { method: "PUT", body }),
     darDeBaja: (tipo, id) => api(`/bienes/${tipo}/${id}`, { method: "DELETE" }),
     depreciacion: (tipo, id) => api(`/bienes/${tipo}/${id}/depreciacion`),
+    /** Alta de bien mueble con su foto (obligatoria). */
+    crearMueble: (datos, foto) => {
+        const cuerpo = new FormData();
+        cuerpo.append("datos", new Blob([JSON.stringify(datos)], { type: "application/json" }));
+        cuerpo.append("foto", foto);
+        return api("/bienes/muebles", { method: "POST", body: cuerpo });
+    },
+    /** Sube o reemplaza la foto (muebles) o el PDF (inmuebles y vehículos). campo: "foto" | "documento". */
+    subirArchivo: (tipo, id, campo, archivo) => {
+        const cuerpo = new FormData();
+        cuerpo.append("archivo", archivo);
+        return api(`/bienes/${tipo}/${id}/${campo}`, { method: "POST", body: cuerpo });
+    },
+    /** Abre el archivo (foto o PDF) en otra pestaña del navegador. */
+    abrirArchivo: async (tipo, id, campo) => {
+        // La pestaña se abre en el mismo clic (si se abre después del fetch, el navegador la bloquea)
+        const ventana = window.open("", "_blank");
+        try {
+            const blob = await api(`/bienes/${tipo}/${id}/${campo}`, { blob: true });
+            const url = URL.createObjectURL(blob);
+            if (ventana) ventana.location.href = url;
+            else window.location.href = url;
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (e) {
+            ventana?.close();
+            throw e;
+        }
+    },
     // Solo ADMINISTRADOR, y solo bienes dados de baja
     eliminarDefinitivamente: (tipo, id, justificacion) =>
         api(`/bienes/${tipo}/${id}/eliminar`, { method: "POST", body: { justificacion } }),

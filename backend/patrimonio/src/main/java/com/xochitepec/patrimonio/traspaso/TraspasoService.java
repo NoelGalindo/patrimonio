@@ -180,9 +180,7 @@ public class TraspasoService {
             d.tomarSnapshot(b);
             Map<String, String> antes = HistorialService.foto(b);
             b.setArea(s.getAreaDestino());
-            // El resguardo pasa al titular del área destino
-            b.setServidorPublico(titularDestino);
-            b.setCargo("Titular de " + s.getAreaDestino().getNombre());
+            // El resguardo pasa al titular del área destino (se calcula del área, no se guarda en el bien)
             b.setFechaResguardo(hoy);
             historial.registrar(b, TipoBienContable.MUEBLE, AccionHistorial.TRASPASO, evento,
                     HistorialService.diferencias(antes, HistorialService.foto(b)));

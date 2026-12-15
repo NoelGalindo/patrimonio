@@ -118,6 +118,16 @@
 	<build>
 		<plugins>
 			<plugin>
+				<!-- Las pruebas guardan fotos y PDF en target/, nunca en la carpeta real de archivos -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<app.archivos.dir>${project.build.directory}/archivos-pruebas</app.archivos.dir>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>

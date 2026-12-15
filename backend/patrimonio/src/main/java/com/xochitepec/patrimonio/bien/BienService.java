@@ -1,9 +1,9 @@
 package com.xochitepec.patrimonio.bien;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -12,6 +12,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import com.xochitepec.patrimonio.archivo.ArchivoService;
+import com.xochitepec.patrimonio.archivo.BienArchivo;
 import com.xochitepec.patrimonio.bien.historial.AccionHistorial;
 import com.xochitepec.patrimonio.bien.historial.BienHistorial;
 import com.xochitepec.patrimonio.bien.historial.HistorialService;
@@ -40,15 +44,26 @@ public abstract class BienService<E extends BienBase> {
     protected final CurrentUser currentUser;
     protected final DepreciacionService depreciacion;
     protected final HistorialService historial;
+    protected final ArchivoService archivos;
 
     protected BienService(BienRepository<E> repo, AreaRepository areas, CurrentUser currentUser,
-            DepreciacionService depreciacion, HistorialService historial) {
+            DepreciacionService depreciacion, HistorialService historial, ArchivoService archivos) {
         this.repo = repo;
         this.areas = areas;
         this.currentUser = currentUser;
         this.depreciacion = depreciacion;
         this.historial = historial;
+        this.archivos = archivos;
     }
+
+    /** Arma la respuesta de un bien con su depreciación y su archivo (foto o PDF). */
+    @FunctionalInterface
+    public interface Mapeo<E, R> {
+        R aplicar(E bien, DepreciacionResumen depreciacion, ArchivoService.ArchivoRef archivo);
+    }
+
+    /** Archivo propio del tipo: FOTO para muebles, DOCUMENTO (PDF) para inmuebles y vehículos. */
+    protected abstract BienArchivo.Categoria categoriaArchivo();
 
     /** Nombre para mensajes de error ("Bien mueble", "Vehículo"...). */
     protected abstract String nombreRecurso();
@@ -128,13 +143,42 @@ public abstract class BienService<E extends BienBase> {
     }
 
     /**
-     * Convierte entidades en respuestas con su depreciación a hoy. La regla se lee una sola vez,
-     * así una página entera usa la misma.
+     * Convierte entidades en respuestas con su depreciación a hoy y su archivo. La regla y los archivos
+     * se leen una sola vez para toda la página.
      */
-    public <R> Function<E, R> conDepreciacion(BiFunction<E, DepreciacionResumen, R> from) {
+    public <R> Function<E, R> respuestas(Collection<E> bienes, Mapeo<E, R> from) {
         ReglaInicioDepreciacion regla = depreciacion.reglaActual();
         java.time.LocalDate hoy = depreciacion.hoy();
-        return b -> from.apply(b, depreciacion.resumen(b, regla, hoy));
+        Map<Long, ArchivoService.ArchivoRef> refs = archivos.refs(tipoContable(), categoriaArchivo(),
+                bienes.stream().map(BienBase::getId).toList());
+        return b -> from.aplicar(b, depreciacion.resumen(b, regla, hoy), refs.get(b.getId()));
+    }
+
+    public <R> R respuesta(E bien, Mapeo<E, R> from) {
+        return respuestas(List.of(bien), from).apply(bien);
+    }
+
+    /** Alta con su archivo en una sola transacción (si el archivo no es válido, no se crea el bien). */
+    @Transactional
+    public E crearConArchivo(E bien, Long areaId, Long cuentaContableId, MultipartFile archivo) {
+        E guardado = crear(bien, areaId, cuentaContableId);
+        archivos.guardar(guardado, tipoContable(), categoriaArchivo(), archivo, false);
+        return guardado;
+    }
+
+    /** Sube o reemplaza la foto / el PDF del bien; queda en el historial. */
+    @Transactional
+    public ArchivoService.ArchivoRef subirArchivo(Long id, MultipartFile archivo) {
+        E bien = obtener(id);
+        ArchivoService.ArchivoRef ref = archivos.guardar(bien, tipoContable(), categoriaArchivo(), archivo, true);
+        repo.saveAndFlush(bien);
+        return ref;
+    }
+
+    /** Foto o PDF del bien, con las mismas reglas de visibilidad que el detalle. */
+    @Transactional(readOnly = true)
+    public ArchivoService.Descarga descargarArchivo(Long id) {
+        return archivos.descargar(tipoContable(), obtener(id).getId(), categoriaArchivo());
     }
 
     /** Calendario anual de depreciación del bien (vacío si le falta información). */
@@ -165,7 +209,8 @@ public abstract class BienService<E extends BienBase> {
             throw ApiException.conflicto("Solo se pueden eliminar bienes dados de baja; primero dalo de baja");
         }
         validarEliminacion(bien);
-        historial.registrarEliminacion(bien, tipoContable(), justificacion);
+        List<String> nombresArchivos = archivos.eliminarDe(tipoContable(), bien.getId());
+        historial.registrarEliminacion(bien, tipoContable(), justificacion, nombresArchivos);
         repo.delete(bien);
         repo.flush();
     }

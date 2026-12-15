@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
     Alert,
@@ -19,13 +19,18 @@ import {
 import SaveIcon from "@mui/icons-material/Save";
 import ClearIcon from "@mui/icons-material/Clear";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdfOutlined";
+import UploadFileIcon from "@mui/icons-material/UploadFileOutlined";
 import useFetch from "../hooks/useFetch";
 import { bienesApi } from "../api/endpoints";
 import { CLAVES_TIPO, TIPOS_BIEN, aFormulario, aPeticion, formularioVacio } from "../bienes/tiposBien";
 import AreaSelect from "../components/AreaSelect";
+import ArchivoBien from "../components/ArchivoBien";
 import CuentaContableSelect from "../components/CuentaContableSelect";
+import SelectorFoto from "../components/SelectorFoto";
 import Aviso from "../components/Aviso";
 import EncabezadoPagina from "../components/EncabezadoPagina";
+import { formatoTamano } from "../utils/imagen";
 
 export default function Altas() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -66,6 +71,7 @@ export default function Altas() {
                             key={`${tipo}-${id ?? "nuevo"}-${bien?.actualizadoEn ?? ""}`}
                             tipo={tipo}
                             bienId={id}
+                            bien={editando ? bien : null}
                             inicial={editando ? aFormulario(tipo, bien) : formularioVacio(tipo)}
                         />
                     )}
@@ -75,7 +81,7 @@ export default function Altas() {
     );
 }
 
-function FormularioBien({ tipo, bienId, inicial }) {
+function FormularioBien({ tipo, bienId, bien, inicial }) {
     const navigate = useNavigate();
     const def = TIPOS_BIEN[tipo];
     const [form, setForm] = useState(inicial);
@@ -83,8 +89,19 @@ function FormularioBien({ tipo, bienId, inicial }) {
     const [errorGeneral, setErrorGeneral] = useState("");
     const [guardando, setGuardando] = useState(false);
     const [aviso, setAviso] = useState(null);
+    // Archivo del alta: foto (muebles, obligatoria) o PDF (inmuebles y vehículos, opcional)
+    const [archivo, setArchivo] = useState(null);
+    const [reinicio, setReinicio] = useState(0);
+    const conFoto = def.archivo === "foto";
+    const faltaFoto = !bienId && conFoto && !archivo;
 
     const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));
+
+    const limpiar = () => {
+        setForm(formularioVacio(tipo));
+        setArchivo(null);
+        setReinicio((r) => r + 1); // reinicia el selector de foto / PDF
+    };
 
     const guardar = async (e) => {
         e.preventDefault();
@@ -98,9 +115,25 @@ function FormularioBien({ tipo, bienId, inicial }) {
                 navigate(`/dashboard/inventario?tipo=${tipo}`);
                 return;
             }
-            const creado = await bienesApi.crear(tipo, body);
-            setAviso({ tipo: "success", mensaje: `Se registró el ${def.singular} ${creado[def.clave]}.` });
-            setForm(formularioVacio(tipo));
+            if (conFoto) {
+                const creado = await bienesApi.crearMueble(body, archivo);
+                setAviso({ tipo: "success", mensaje: `Se registró el ${def.singular} ${creado[def.clave]} con su foto.` });
+            } else {
+                const creado = await bienesApi.crear(tipo, body);
+                let mensaje = `Se registró el ${def.singular} ${creado[def.clave]}.`;
+                let nivel = "success";
+                if (archivo) {
+                    try {
+                        await bienesApi.subirArchivo(tipo, creado.id, "documento", archivo);
+                        mensaje = `Se registró el ${def.singular} ${creado[def.clave]} con su documentación PDF.`;
+                    } catch (errPdf) {
+                        nivel = "warning";
+                        mensaje = `Se registró el ${def.singular} ${creado[def.clave]}, pero el PDF no se pudo subir (${errPdf.message}). Súbelo desde el detalle del bien.`;
+                    }
+                }
+                setAviso({ tipo: nivel, mensaje });
+            }
+            limpiar();
         } catch (err) {
             setErrores(err.campos ?? {});
             setErrorGeneral(err.message);
@@ -190,6 +223,27 @@ function FormularioBien({ tipo, bienId, inicial }) {
                 />
             </Box>
 
+            <Box>
+                <Divider sx={{ mb: 3 }} />
+                <Typography variant="subtitle1" sx={{ fontWeight: "700", color: "primary.main", mb: 0.5 }}>
+                    {conFoto ? "Fotografía del bien" : "Documentación (PDF)"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    {conFoto
+                        ? "Obligatoria. En el celular puedes tomarla con la cámara."
+                        : tipo === "vehiculos"
+                          ? "Un solo PDF con la factura y toda la documentación del vehículo (opcional; también se puede subir después)."
+                          : "Un solo PDF con toda la documentación del inmueble (opcional; también se puede subir después)."}
+                </Typography>
+                {bienId && bien ? (
+                    <ArchivoBien tipo={tipo} bien={bien} puedeEditar />
+                ) : conFoto ? (
+                    <SelectorFoto key={reinicio} archivo={archivo} onChange={setArchivo} requerida />
+                ) : (
+                    <SelectorPdf key={reinicio} archivo={archivo} onChange={setArchivo} />
+                )}
+            </Box>
+
             {def.secciones.map((s) => (
                 <Box key={s.titulo}>
                     <Divider sx={{ mb: 3 }} />
@@ -222,16 +276,60 @@ function FormularioBien({ tipo, bienId, inicial }) {
                         Volver
                     </Button>
                 ) : (
-                    <Button variant="outlined" color="error" startIcon={<ClearIcon />} onClick={() => setForm(formularioVacio(tipo))}>
+                    <Button variant="outlined" color="error" startIcon={<ClearIcon />} onClick={limpiar}>
                         Limpiar formulario
                     </Button>
                 )}
-                <Button type="submit" variant="contained" color="primary" startIcon={<SaveIcon />} disabled={guardando} sx={{ px: 4 }}>
+                <Button type="submit" variant="contained" color="primary" startIcon={<SaveIcon />} disabled={guardando || faltaFoto} sx={{ px: 4 }}>
                     {guardando ? "Guardando…" : bienId ? "Guardar cambios" : `Registrar ${def.singular}`}
                 </Button>
             </Box>
 
             <Aviso aviso={aviso} onClose={() => setAviso(null)} />
+        </Box>
+    );
+}
+
+/** PDF de documentación para el alta de inmuebles y vehículos (se sube después de crear el bien). */
+function SelectorPdf({ archivo, onChange }) {
+    const entrada = useRef(null);
+    const [error, setError] = useState("");
+    return (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+            <input
+                ref={entrada}
+                type="file"
+                accept="application/pdf,.pdf"
+                hidden
+                onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+                        setError("Elige un archivo PDF");
+                        return;
+                    }
+                    if (f.size > 25 * 1024 * 1024) {
+                        setError("El PDF pesa más de 25 MB");
+                        return;
+                    }
+                    setError("");
+                    onChange(f);
+                }}
+            />
+            <PictureAsPdfIcon color={archivo ? "error" : "disabled"} sx={{ fontSize: 36 }} />
+            <Typography variant="body2" sx={{ fontWeight: 600, flexGrow: 1, wordBreak: "break-word" }}>
+                {archivo ? `${archivo.name} · ${formatoTamano(archivo.size)}` : "Ningún PDF seleccionado"}
+            </Typography>
+            <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={() => entrada.current?.click()}>
+                {archivo ? "Cambiar PDF" : "Elegir PDF"}
+            </Button>
+            {archivo && (
+                <Button color="error" onClick={() => onChange(null)}>
+                    Quitar
+                </Button>
+            )}
+            {error && <Alert severity="error" sx={{ width: "100%" }}>{error}</Alert>}
         </Box>
     );
 }

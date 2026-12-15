@@ -13,6 +13,12 @@ export const ACCIONES_HISTORIAL = {
 const CAMPOS_EXTRA = {
     area: { name: "area", label: "Área" },
     cuentaContable: { name: "cuentaContable", label: "Cuenta contable" },
+    foto: { name: "foto", label: "Fotografía" },
+    documento: { name: "documento", label: "Documentación (PDF)" },
+    archivos: { name: "archivos", label: "Archivos" },
+    // Campos que ya no se capturan (el resguardante es el titular del área), para el historial anterior
+    servidorPublico: { name: "servidorPublico", label: "Servidor público (anterior)" },
+    cargo: { name: "cargo", label: "Cargo (anterior)" },
 };
 
 function definicion(tipo, campo) {

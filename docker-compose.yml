@@ -32,6 +32,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env (32+ caracteres)}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ARCHIVOS_DIR: /app/archivos
+    volumes:
+      # Fotos de muebles y PDF de inmuebles/vehículos (respaldar junto con la base de datos)
+      - archivos:/app/archivos
     mem_limit: 2g
 
   web:
@@ -42,5 +46,15 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
 
+# Volúmenes EXTERNOS: Docker Compose los usa pero no los administra, así que ni
+# `docker compose down` ni `docker compose down -v` pueden borrarlos.
+# Se crean una sola vez en el servidor (ver DESPLIEGUE.md):
+#   docker volume create patrimonio_pgdata
+#   docker volume create patrimonio_archivos
 volumes:
   pgdata:
+    external: true
+    name: patrimonio_pgdata
+  archivos:
+    external: true
+    name: patrimonio_archivos

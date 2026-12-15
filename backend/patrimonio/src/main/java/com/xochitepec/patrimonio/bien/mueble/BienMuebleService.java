@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.xochitepec.patrimonio.bien.BienService;
+import com.xochitepec.patrimonio.archivo.ArchivoService;
+import com.xochitepec.patrimonio.archivo.BienArchivo;
 import com.xochitepec.patrimonio.bien.historial.HistorialService;
 import com.xochitepec.patrimonio.catalogo.AreaRepository;
 import com.xochitepec.patrimonio.common.ApiException;
@@ -19,8 +21,9 @@ public class BienMuebleService extends BienService<BienMueble> {
     private final SolicitudTraspasoRepository solicitudes;
 
     public BienMuebleService(BienMuebleRepository repo, AreaRepository areas, CurrentUser currentUser,
-            DepreciacionService depreciacion, HistorialService historial, SolicitudTraspasoRepository solicitudes) {
-        super(repo, areas, currentUser, depreciacion, historial);
+            DepreciacionService depreciacion, HistorialService historial,
+            ArchivoService archivos, SolicitudTraspasoRepository solicitudes) {
+        super(repo, areas, currentUser, depreciacion, historial, archivos);
         this.solicitudes = solicitudes;
     }
 
@@ -40,11 +43,16 @@ public class BienMuebleService extends BienService<BienMueble> {
 
     @Override
     protected List<String> camposBusqueda() {
-        return List.of("noControlInventario", "descripcion", "marca", "modelo", "serie", "servidorPublico");
+        return List.of("noControlInventario", "descripcion", "marca", "modelo", "serie");
     }
 
     @Override
     protected TipoBienContable tipoContable() {
         return TipoBienContable.MUEBLE;
+    }
+
+    @Override
+    protected BienArchivo.Categoria categoriaArchivo() {
+        return BienArchivo.Categoria.FOTO;
     }
 }

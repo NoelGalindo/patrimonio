@@ -46,8 +46,7 @@ class LectorInventarioMueblesTest {
         assertThat(escritorio.fechaFactura()).isNull();
         assertThat(escritorio.costo()).isEqualByComparingTo("1198.89");
         assertThat(escritorio.avisos()).anyMatch(a -> a.contains("fecha de resguardo"));
-        assertThat(escritorio.servidorPublico()).isEqualTo("GABRIELA PRUEBA");
-        assertThat(escritorio.cargo()).isEqualTo("REGIDORA");
+        // El servidor público del Excel no se carga: el resguardante es el titular del área
 
         Fila monitor = r.filas().get(1);
         assertThat(monitor.marca()).isEqualTo("ACER");

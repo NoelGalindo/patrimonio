@@ -12,3 +12,6 @@ ds-bundle/
 *.xlsx
 *.docx
 ~$*
+
+# Fotos y PDF subidos en desarrollo local
+backend/patrimonio/archivos/

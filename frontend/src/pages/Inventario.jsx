@@ -5,6 +5,7 @@ import {
     Box,
     Button,
     Card,
+    Chip,
     CardContent,
     Grid,
     IconButton,
@@ -18,6 +19,8 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import AddIcon from "@mui/icons-material/Add";
 import UploadFileIcon from "@mui/icons-material/UploadFileOutlined";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCameraOutlined";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import EditIcon from "@mui/icons-material/EditOutlined";
 import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
@@ -198,6 +201,37 @@ export default function Inventario() {
                         principal: i === 0,
                         secundaria: c.name === def.titulo,
                     })),
+                    ...(tipo === "muebles"
+                        ? [
+                              {
+                                  id: "foto",
+                                  label: "Foto",
+                                  soloEscritorio: true,
+                                  render: (bien) =>
+                                      bien.foto ? (
+                                          <Tooltip title={bien.foto.nombre}>
+                                              <PhotoCameraIcon fontSize="small" color="success" />
+                                          </Tooltip>
+                                      ) : (
+                                          <Chip size="small" label="Sin foto" variant="outlined" color="warning" />
+                                      ),
+                              },
+                          ]
+                        : [
+                              {
+                                  id: "documento",
+                                  label: "PDF",
+                                  soloEscritorio: true,
+                                  render: (bien) =>
+                                      bien.documento ? (
+                                          <Tooltip title={bien.documento.nombre}>
+                                              <PictureAsPdfIcon fontSize="small" color="error" />
+                                          </Tooltip>
+                                      ) : (
+                                          "—"
+                                      ),
+                              },
+                          ]),
                     {
                         id: "valorLibros",
                         label: "Valor en libros",

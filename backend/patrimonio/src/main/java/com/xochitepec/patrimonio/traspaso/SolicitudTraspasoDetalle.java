@@ -100,7 +100,8 @@ public class SolicitudTraspasoDetalle {
         snapNoFactura = b.getNoFactura();
         snapExpedidaPor = b.getExpedidaPor();
         snapFechaFactura = b.getFechaFactura();
-        snapEntregaNombre = b.getServidorPublico();
-        snapEntregaCargo = b.getCargo();
+        // Entrega el titular del área de origen (responsable del inventario a su resguardo)
+        snapEntregaNombre = b.getArea() == null ? null : b.getArea().getNombreCargo();
+        snapEntregaCargo = b.getArea() == null ? null : "Titular de " + b.getArea().getNombre();
     }
 }

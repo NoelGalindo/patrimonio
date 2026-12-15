@@ -67,7 +67,7 @@ public class HistorialService {
 
     /** Deja constancia de la eliminación definitiva (antes de borrar el registro del bien). */
     @Transactional
-    public void registrarEliminacion(BienBase bien, TipoBienContable tipo, String justificacion) {
+    public void registrarEliminacion(BienBase bien, TipoBienContable tipo, String justificacion, List<String> archivosBorrados) {
         BienEliminado e = new BienEliminado();
         e.setTipoBien(tipo);
         e.setBienId(bien.getId());
@@ -80,6 +80,9 @@ public class HistorialService {
         e.setCreadoPor(bien.getCreadoPor());
         e.setCreadoEn(bien.getCreadoEn());
         foto(bien).forEach((campo, valor) -> e.getDatos().add(new BienEliminado.Dato(campo, valor)));
+        if (!archivosBorrados.isEmpty()) {
+            e.getDatos().add(new BienEliminado.Dato("archivos", String.join(" · ", archivosBorrados)));
+        }
         eliminados.save(e);
     }
 

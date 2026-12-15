@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import com.xochitepec.patrimonio.archivo.ArchivoService.ArchivoRef;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
@@ -72,18 +73,18 @@ public final class VehiculoDtos {
             String modelo, String noSerie, String cilindros, String noMotor, String placas, String documentacion,
             String emisor, LocalDate fechaFactura, String folioFactura, BigDecimal valorFactura,
             String propiedad, String condiciones, AreaRef area, CuentaRef cuentaContable,
-            DepreciacionResumen depreciacion, boolean activo,
+            DepreciacionResumen depreciacion, ArchivoRef documento, boolean activo,
             Instant creadoEn, UsuarioRef creadoPor,
             Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
-        public static VehiculoResponse from(Vehiculo v, DepreciacionResumen depreciacion) {
+        public static VehiculoResponse from(Vehiculo v, DepreciacionResumen depreciacion, ArchivoRef documento) {
             return new VehiculoResponse(v.getId(), v.getNumero(), v.getNoEconomico(), v.getNoInventario(),
                     v.getFolioResguardo(), v.getFechaRevision(), v.getMarca(), v.getVersion(), v.getColor(),
                     v.getModelo(), v.getNoSerie(), v.getCilindros(), v.getNoMotor(), v.getPlacas(),
                     v.getDocumentacion(), v.getEmisor(), v.getFechaFactura(), v.getFolioFactura(),
                     v.getValorFactura(), v.getPropiedad(), v.getCondiciones(),
                     AreaRef.from(v.getArea()),
-                    CuentaRef.from(v.getCuentaContable()), depreciacion, v.isActivo(), v.getCreadoEn(), UsuarioRef.of(v.getCreadoPor()), v.getActualizadoEn(), UsuarioRef.of(v.getActualizadoPor()));
+                    CuentaRef.from(v.getCuentaContable()), depreciacion, documento, v.isActivo(), v.getCreadoEn(), UsuarioRef.of(v.getCreadoPor()), v.getActualizadoEn(), UsuarioRef.of(v.getActualizadoPor()));
         }
     }
 }

@@ -52,6 +52,14 @@ Usa contraseñas **nuevas**, distintas a las de tu PC. `.env` está en `.gitigno
 
 ## 4. Arrancar
 
+**Solo la primera vez**, crea los volúmenes donde viven los datos. Son *externos*: ningún comando de Docker Compose (ni `down -v`) los puede borrar.
+
+```bash
+docker volume create patrimonio_pgdata      # base de datos (si ya existe, no pasa nada)
+docker volume create patrimonio_archivos    # fotos y PDF de los bienes
+```
+
+
 ```bash
 docker compose up -d --build     # la primera vez tarda unos minutos (descarga y compila)
 docker compose ps                # los 3 servicios deben estar "Up"
@@ -68,10 +76,11 @@ Abre `http://<IP-del-servidor>` y entra con el `ADMIN_EMAIL`/`ADMIN_PASSWORD` de
 | Ver logs | `docker compose logs -f backend` (o `web`, `db`) |
 | Reiniciar | `docker compose restart` |
 | Detener (conserva datos) | `docker compose down` |
+| Respaldo de fotos y PDF | `docker run --rm -v patrimonio_archivos:/datos -v /opt/respaldos:/r alpine tar czf /r/archivos-$(date +%F).tgz -C /datos .` |
 | Respaldo de la BD | `docker compose exec -T db pg_dump -U patrimonio patrimonio \| gzip > respaldo-$(date +%F).sql.gz` |
 | Restaurar un respaldo | `gunzip -c respaldo.sql.gz \| docker compose exec -T db psql -U patrimonio patrimonio` |
 
-Los contenedores se levantan solos si el servidor se reinicia (`restart: unless-stopped`). Los datos viven en el volumen `pgdata`. **`docker compose down -v` borra la base de datos**: no uses `-v` en el servidor.
+Los contenedores se levantan solos si el servidor se reinicia (`restart: unless-stopped`). Los datos viven en dos volúmenes: `pgdata` (base de datos) y `archivos` (fotos de bienes muebles y PDF de inmuebles y vehículos). **Respalda los dos.** Como son volúmenes externos, `docker compose down` y `docker compose down -v` **no los borran**. Lo único que los elimina es borrarlos a mano (`docker volume rm patrimonio_pgdata`) o `docker system prune --volumes -a`: nunca los uses en el servidor. Aun así, el respaldo diario es la protección real.
 
 Respaldo diario automático (cron, 2:00 a.m., guarda 14 días):
 
@@ -80,6 +89,7 @@ mkdir -p /opt/respaldos
 crontab -e
 # agregar:
 0 2 * * * cd /opt/patrimonio && docker compose exec -T db pg_dump -U patrimonio patrimonio | gzip > /opt/respaldos/patrimonio-$(date +\%F).sql.gz && find /opt/respaldos -name '*.sql.gz' -mtime +14 -delete
+30 2 * * * docker run --rm -v patrimonio_archivos:/datos -v /opt/respaldos:/r alpine tar czf /r/archivos-$(date +\%F).tgz -C /datos . && find /opt/respaldos -name 'archivos-*.tgz' -mtime +14 -delete
 ```
 
 ## 6. Antes de usarlo con datos reales: HTTPS

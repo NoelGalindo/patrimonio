@@ -35,8 +35,8 @@ public final class LectorInventarioMuebles {
 
     /** Un bien leído del archivo, ya interpretado. */
     public record Fila(int fila, String noControlInventario, String descripcion, String marca, String modelo,
-            String serie, String especificaciones, String ubicacion, String estado, String servidorPublico,
-            String cargo, LocalDate fechaResguardo, String documentoSoporte, String noFactura, String expedidaPor,
+            String serie, String especificaciones, String ubicacion, String estado,
+            LocalDate fechaResguardo, String documentoSoporte, String noFactura, String expedidaPor,
             LocalDate fechaFactura, BigDecimal costo, String datosCompra, List<String> avisos) {
     }
 
@@ -56,6 +56,7 @@ public final class LectorInventarioMuebles {
     }
 
     private enum Columna {
+        // SERVIDOR y CARGO se reconocen solo para no confundirlas con otras; ya no se cargan (resguarda el titular)
         INVENTARIO, DESCRIPCION, MARCA_MODELO, SERIE, ESPECIFICACIONES, UBICACION, ESTADO, SERVIDOR, CARGO,
         FECHA_RESGUARDO, DATOS_COMPRA, COSTO
     }
@@ -228,8 +229,6 @@ public final class LectorInventarioMuebles {
                 especificaciones,
                 corto(limpio(texto(dato(hoja, combinadas, r, columnas, Columna.UBICACION))), 250, avisos),
                 estado,
-                corto(limpio(texto(dato(hoja, combinadas, r, columnas, Columna.SERVIDOR))), 200, avisos),
-                corto(limpio(texto(dato(hoja, combinadas, r, columnas, Columna.CARGO))), 200, avisos),
                 fechaResguardo, documentoSoporte, corto(noFactura, 60, avisos), corto(expedidaPor, 200, avisos),
                 fechaFactura, costo, datosCompra, List.copyOf(avisos));
     }

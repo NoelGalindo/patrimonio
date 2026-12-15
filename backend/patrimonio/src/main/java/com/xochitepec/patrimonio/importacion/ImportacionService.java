@@ -84,8 +84,8 @@ public class ImportacionService {
             }
             String sugerida = SugerenciaCuenta.sugerir(f.descripcion());
             BienMuebleRequest datos = new BienMuebleRequest(f.noControlInventario(), f.descripcion(), f.marca(),
-                    f.modelo(), f.serie(), f.especificaciones(), f.ubicacion(), f.estado(), f.servidorPublico(),
-                    f.cargo(), f.fechaResguardo(), f.documentoSoporte(), f.noFactura(), f.expedidaPor(),
+                    f.modelo(), f.serie(), f.especificaciones(), f.ubicacion(), f.estado(),
+                    f.fechaResguardo(), f.documentoSoporte(), f.noFactura(), f.expedidaPor(),
                     f.fechaFactura(), f.costo(), null, sugerida == null ? null : cuentaPorClave.get(sugerida));
             filas.add(new FilaPrevia(f.fila(), datos, f.datosCompra(), f.avisos()));
         }

@@ -10,7 +10,8 @@ RUN mvn -q -B package -DskipTests
 # --- Ejecución ---
 FROM eclipse-temurin:21-jre
 ENV TZ=America/Mexico_City
-RUN useradd --system --uid 1001 patrimonio
+RUN useradd --system --uid 1001 patrimonio \
+    && mkdir -p /app/archivos && chown patrimonio /app/archivos
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 USER patrimonio

@@ -20,6 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.xochitepec.patrimonio.bien.mueble.BienMuebleDtos.BienMuebleRequest;
 import com.xochitepec.patrimonio.bien.mueble.BienMuebleDtos.BienMuebleResponse;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.xochitepec.patrimonio.archivo.ArchivoService;
+import com.xochitepec.patrimonio.archivo.Descargas;
 import com.xochitepec.patrimonio.bien.historial.EliminadosController.EliminarRequest;
 import com.xochitepec.patrimonio.bien.historial.HistorialService;
 import com.xochitepec.patrimonio.common.PageResponse;
@@ -40,28 +48,44 @@ public class BienMuebleController {
             @RequestParam(required = false) Long areaId,
             @RequestParam(required = false) Boolean activo,
             @PageableDefault(size = 20, sort = "noControlInventario", direction = Sort.Direction.ASC) Pageable pageable) {
-        return PageResponse.of(service.listar(q, areaId, activo, pageable), service.conDepreciacion(BienMuebleResponse::from));
+        var pagina = service.listar(q, areaId, activo, pageable);
+        return PageResponse.of(pagina, service.respuestas(pagina.getContent(), BienMuebleResponse::from));
     }
 
     @GetMapping("/{id}")
     public BienMuebleResponse obtener(@PathVariable Long id) {
-        return service.conDepreciacion(BienMuebleResponse::from).apply(service.obtener(id));
+        return service.respuesta(service.obtener(id), BienMuebleResponse::from);
     }
 
-    @PostMapping
+    /** Alta con su foto (obligatoria): multipart con la parte "datos" (JSON) y la parte "foto". */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('PATRIMONIO')")
-    public BienMuebleResponse crear(@Valid @RequestBody BienMuebleRequest req) {
+    public BienMuebleResponse crear(@Valid @RequestPart("datos") BienMuebleRequest req,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
         BienMueble b = new BienMueble();
         req.aplicar(b);
-        return service.conDepreciacion(BienMuebleResponse::from).apply(service.crear(b, req.areaId(), req.cuentaContableId()));
+        return service.respuesta(service.crearConArchivo(b, req.areaId(), req.cuentaContableId(), foto),
+                BienMuebleResponse::from);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('PATRIMONIO')")
     public BienMuebleResponse actualizar(@PathVariable Long id, @Valid @RequestBody BienMuebleRequest req) {
-        return service.conDepreciacion(BienMuebleResponse::from)
-                .apply(service.actualizar(id, req.areaId(), req.cuentaContableId(), req::aplicar));
+        return service.respuesta(service.actualizar(id, req.areaId(), req.cuentaContableId(), req::aplicar), BienMuebleResponse::from);
+    }
+
+    /** Foto del bien (mismas reglas de visibilidad que el detalle). */
+    @GetMapping("/{id}/foto")
+    public ResponseEntity<Resource> foto(@PathVariable Long id) {
+        return Descargas.enLinea(service.descargarArchivo(id));
+    }
+
+    /** Reemplaza la foto; queda en el historial. */
+    @PostMapping(path = "/{id}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PATRIMONIO')")
+    public ArchivoService.ArchivoRef subirFoto(@PathVariable Long id, @RequestPart("archivo") MultipartFile archivo) {
+        return service.subirArchivo(id, archivo);
     }
 
     /** Calendario anual de depreciación (mismas reglas de visibilidad que el detalle). */

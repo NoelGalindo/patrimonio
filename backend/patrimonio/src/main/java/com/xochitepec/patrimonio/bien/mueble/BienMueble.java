@@ -44,13 +44,6 @@ public class BienMueble extends BienBase {
     @Column(length = 60)
     private String estado;
 
-    /** Servidor público que tiene el bien bajo resguardo. */
-    @Column(name = "servidor_publico", length = 200)
-    private String servidorPublico;
-
-    @Column(length = 200)
-    private String cargo;
-
     @Column(name = "fecha_resguardo")
     private LocalDate fechaResguardo;
 

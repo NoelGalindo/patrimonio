@@ -133,8 +133,7 @@ class HistorialTests {
                 .andExpect(jsonPath("$[0].accion").value("TRASPASO"))
                 .andExpect(jsonPath("$[0].descripcion").value("Traspaso autorizado, folio 001/" + java.time.LocalDate.now().getYear()
                         + ": Informática → Jurídico"))
-                .andExpect(jsonPath("$[0].cambios[?(@.campo == 'area')].nuevo").value(Matchers.hasItem("Jurídico")))
-                .andExpect(jsonPath("$[0].cambios[?(@.campo == 'servidorPublico')].nuevo").value(Matchers.hasItem("Titular Jurídico")));
+                .andExpect(jsonPath("$[0].cambios[?(@.campo == 'area')].nuevo").value(Matchers.hasItem("Jurídico")));
         mvc.perform(get("/api/bienes/muebles/" + id).header(HttpHeaders.AUTHORIZATION, auth("usuariob@x.mx")))
                 .andExpect(jsonPath("$.actualizadoPor.nombreCompleto").value("Rocío PATRIMONIO"));
     }
@@ -213,8 +212,7 @@ class HistorialTests {
     // ---------- Utilidades ----------
 
     private long crearMueble(String quien, String correo) throws Exception {
-        MvcResult r = mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON)
-                .content(mueble("ESCRITORIO", "4000")).header(HttpHeaders.AUTHORIZATION, auth(correo)))
+        MvcResult r = mvc.perform(AltaMueble.con(mueble("ESCRITORIO", "4000")).header(HttpHeaders.AUTHORIZATION, auth(correo)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.creadoPor.nombreCompleto").value(quien + " PATRIMONIO"))
                 .andExpect(jsonPath("$.actualizadoPor.nombreCompleto").value(quien + " PATRIMONIO"))

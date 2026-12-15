@@ -20,6 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.xochitepec.patrimonio.bien.vehiculo.VehiculoDtos.VehiculoRequest;
 import com.xochitepec.patrimonio.bien.vehiculo.VehiculoDtos.VehiculoResponse;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.xochitepec.patrimonio.archivo.ArchivoService;
+import com.xochitepec.patrimonio.archivo.Descargas;
 import com.xochitepec.patrimonio.bien.historial.EliminadosController.EliminarRequest;
 import com.xochitepec.patrimonio.bien.historial.HistorialService;
 import com.xochitepec.patrimonio.common.PageResponse;
@@ -40,12 +48,13 @@ public class VehiculoController {
             @RequestParam(required = false) Long areaId,
             @RequestParam(required = false) Boolean activo,
             @PageableDefault(size = 20, sort = "noInventario", direction = Sort.Direction.ASC) Pageable pageable) {
-        return PageResponse.of(service.listar(q, areaId, activo, pageable), service.conDepreciacion(VehiculoResponse::from));
+        var pagina = service.listar(q, areaId, activo, pageable);
+        return PageResponse.of(pagina, service.respuestas(pagina.getContent(), VehiculoResponse::from));
     }
 
     @GetMapping("/{id}")
     public VehiculoResponse obtener(@PathVariable Long id) {
-        return service.conDepreciacion(VehiculoResponse::from).apply(service.obtener(id));
+        return service.respuesta(service.obtener(id), VehiculoResponse::from);
     }
 
     @PostMapping
@@ -54,14 +63,26 @@ public class VehiculoController {
     public VehiculoResponse crear(@Valid @RequestBody VehiculoRequest req) {
         Vehiculo v = new Vehiculo();
         req.aplicar(v);
-        return service.conDepreciacion(VehiculoResponse::from).apply(service.crear(v, req.areaId(), req.cuentaContableId()));
+        return service.respuesta(service.crear(v, req.areaId(), req.cuentaContableId()), VehiculoResponse::from);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('PATRIMONIO')")
     public VehiculoResponse actualizar(@PathVariable Long id, @Valid @RequestBody VehiculoRequest req) {
-        return service.conDepreciacion(VehiculoResponse::from)
-                .apply(service.actualizar(id, req.areaId(), req.cuentaContableId(), req::aplicar));
+        return service.respuesta(service.actualizar(id, req.areaId(), req.cuentaContableId(), req::aplicar), VehiculoResponse::from);
+    }
+
+    /** PDF con la documentación del bien (mismas reglas de visibilidad que el detalle). */
+    @GetMapping("/{id}/documento")
+    public ResponseEntity<Resource> documento(@PathVariable Long id) {
+        return Descargas.enLinea(service.descargarArchivo(id));
+    }
+
+    /** Sube o reemplaza el PDF de documentación; queda en el historial. */
+    @PostMapping(path = "/{id}/documento", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('PATRIMONIO')")
+    public ArchivoService.ArchivoRef subirDocumento(@PathVariable Long id, @RequestPart("archivo") MultipartFile archivo) {
+        return service.subirArchivo(id, archivo);
     }
 
     /** Calendario anual de depreciación (mismas reglas de visibilidad que el detalle). */

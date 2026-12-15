@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import com.xochitepec.patrimonio.archivo.ArchivoService.ArchivoRef;
 import com.xochitepec.patrimonio.catalogo.CatalogoDtos.AreaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.CuentaRef;
 import com.xochitepec.patrimonio.depreciacion.DepreciacionDtos.DepreciacionResumen;
@@ -28,8 +29,6 @@ public final class BienMuebleDtos {
             String especificaciones,
             @Size(max = 250) String ubicacion,
             @Size(max = 60) String estado,
-            @Size(max = 200) String servidorPublico,
-            @Size(max = 200) String cargo,
             LocalDate fechaResguardo,
             @Size(max = 60) String documentoSoporte,
             @Size(max = 60) String noFactura,
@@ -48,8 +47,6 @@ public final class BienMuebleDtos {
             b.setEspecificaciones(especificaciones);
             b.setUbicacion(ubicacion);
             b.setEstado(estado);
-            b.setServidorPublico(servidorPublico);
-            b.setCargo(cargo);
             b.setFechaResguardo(fechaResguardo);
             b.setDocumentoSoporte(documentoSoporte);
             b.setNoFactura(noFactura);
@@ -59,20 +56,31 @@ public final class BienMuebleDtos {
         }
     }
 
+    /** Resguardante: siempre el titular actual del área (no se captura por bien). */
+    public record ResguardanteRef(String nombre, String cargo) {
+
+        static ResguardanteRef de(BienMueble b) {
+            if (b.getArea() == null || b.getArea().getNombreCargo() == null || b.getArea().getNombreCargo().isBlank()) {
+                return null;
+            }
+            return new ResguardanteRef(b.getArea().getNombreCargo().trim(), "Titular de " + b.getArea().getNombre());
+        }
+    }
+
     public record BienMuebleResponse(Long id, String noControlInventario, String descripcion, String marca,
             String modelo, String serie, String especificaciones, String ubicacion, String estado,
-            String servidorPublico, String cargo, LocalDate fechaResguardo, String documentoSoporte,
+            ResguardanteRef resguardante, LocalDate fechaResguardo, String documentoSoporte,
             String noFactura, String expedidaPor, LocalDate fechaFactura, BigDecimal costo, AreaRef area, CuentaRef cuentaContable,
-            DepreciacionResumen depreciacion, boolean activo, Instant creadoEn, UsuarioRef creadoPor,
+            DepreciacionResumen depreciacion, ArchivoRef foto, boolean activo, Instant creadoEn, UsuarioRef creadoPor,
             Instant actualizadoEn, UsuarioRef actualizadoPor) {
 
-        public static BienMuebleResponse from(BienMueble b, DepreciacionResumen depreciacion) {
+        public static BienMuebleResponse from(BienMueble b, DepreciacionResumen depreciacion, ArchivoRef foto) {
             return new BienMuebleResponse(b.getId(), b.getNoControlInventario(), b.getDescripcion(), b.getMarca(),
                     b.getModelo(), b.getSerie(), b.getEspecificaciones(), b.getUbicacion(), b.getEstado(),
-                    b.getServidorPublico(), b.getCargo(), b.getFechaResguardo(), b.getDocumentoSoporte(),
+                    ResguardanteRef.de(b), b.getFechaResguardo(), b.getDocumentoSoporte(),
                     b.getNoFactura(), b.getExpedidaPor(), b.getFechaFactura(), b.getCosto(),
                     AreaRef.from(b.getArea()),
-                    CuentaRef.from(b.getCuentaContable()), depreciacion, b.isActivo(), b.getCreadoEn(), UsuarioRef.of(b.getCreadoPor()), b.getActualizadoEn(), UsuarioRef.of(b.getActualizadoPor()));
+                    CuentaRef.from(b.getCuentaContable()), depreciacion, foto, b.isActivo(), b.getCreadoEn(), UsuarioRef.of(b.getCreadoPor()), b.getActualizadoEn(), UsuarioRef.of(b.getActualizadoPor()));
         }
     }
 }

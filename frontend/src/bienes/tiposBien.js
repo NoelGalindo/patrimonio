@@ -7,6 +7,7 @@
 export const TIPOS_BIEN = {
     muebles: {
         tipoContable: "MUEBLE", // tipo de bien en el catálogo de cuentas CONAC
+        archivo: "foto", // foto del bien (obligatoria al registrarlo)
         label: "Bienes muebles",
         singular: "bien mueble",
         clave: "noControlInventario",
@@ -28,9 +29,13 @@ export const TIPOS_BIEN = {
             {
                 titulo: "Resguardo",
                 campos: [
-                    { name: "servidorPublico", label: "Nombre del servidor público", columna: true, size: 6 },
-                    { name: "cargo", label: "Cargo", size: 6 },
-                    { name: "fechaResguardo", label: "Fecha de resguardo", type: "date", size: 4 },
+                    {
+                        name: "fechaResguardo",
+                        label: "Fecha de resguardo",
+                        type: "date",
+                        size: 4,
+                        ayuda: "El resguardante es el titular del área",
+                    },
                 ],
             },
             {
@@ -47,6 +52,7 @@ export const TIPOS_BIEN = {
     },
     inmuebles: {
         tipoContable: "INMUEBLE", // tipo de bien en el catálogo de cuentas CONAC
+        archivo: "documento", // un PDF con toda su documentación
         label: "Bienes inmuebles",
         singular: "bien inmueble",
         clave: "noExpediente",
@@ -92,6 +98,7 @@ export const TIPOS_BIEN = {
     },
     vehiculos: {
         tipoContable: "VEHICULO", // tipo de bien en el catálogo de cuentas CONAC
+        archivo: "documento", // un PDF con la factura y toda su documentación
         label: "Vehículos",
         singular: "vehículo",
         clave: "noInventario",

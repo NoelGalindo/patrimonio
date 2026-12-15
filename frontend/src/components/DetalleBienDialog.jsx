@@ -13,12 +13,17 @@ import {
 import { TIPOS_BIEN } from "../bienes/tiposBien";
 import valorCampo from "../bienes/valorCampo";
 import useEsMovil from "../hooks/useEsMovil";
+import useAuth from "../auth/useAuth";
+import { ROLES } from "../auth/roles";
+import ArchivoBien from "./ArchivoBien";
 import DepreciacionBien from "./DepreciacionBien";
 import HistorialBien from "./HistorialBien";
 
 /** Ficha completa de un bien, con todos los campos de su tipo. */
 export default function DetalleBienDialog({ tipo, bien, onClose, acciones }) {
     const esMovil = useEsMovil();
+    const { usuario } = useAuth();
+    const esPatrimonio = usuario?.rol === ROLES.PATRIMONIO;
     if (!bien) return null;
     const def = TIPOS_BIEN[tipo];
 
@@ -42,6 +47,19 @@ export default function DetalleBienDialog({ tipo, bien, onClose, acciones }) {
                         ({bien.area?.direccionGeneral})
                     </Typography>
                 </Typography>
+                {tipo === "muebles" && (
+                    <Typography variant="body2" sx={{ mb: 2, mt: -1 }}>
+                        <strong>Resguardante:</strong>{" "}
+                        {bien.resguardante ? `${bien.resguardante.nombre} (${bien.resguardante.cargo})` : "Sin titular registrado en el área"}
+                    </Typography>
+                )}
+                <Box sx={{ mb: 2.5 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "primary.main", mb: 1.5 }}>
+                        {def.archivo === "foto" ? "Fotografía" : "Documentación (PDF)"}
+                    </Typography>
+                    <ArchivoBien key={`${tipo}-${bien.id}`} tipo={tipo} bien={bien} puedeEditar={esPatrimonio && bien.activo} />
+                </Box>
+                <Divider sx={{ mb: 2 }} />
                 {def.secciones.map((s, i) => (
                     <Box key={s.titulo} sx={{ mb: 2 }}>
                         {i > 0 && <Divider sx={{ mb: 2 }} />}

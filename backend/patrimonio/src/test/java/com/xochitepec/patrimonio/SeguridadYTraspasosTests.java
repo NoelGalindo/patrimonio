@@ -161,13 +161,13 @@ class SeguridadYTraspasosTests {
                 {"noControlInventario":"N-1","descripcion":"SILLA","areaId":%d,"costo":100,"cuentaContableId":%d}
                 """.formatted(areaA.getId(), jdbc.sql("SELECT id FROM cuenta_contable WHERE clave = '1.2.4.1.1'")
                         .query(Long.class).single());
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON).content(body)
+        mvc.perform(AltaMueble.con(body)
                 .header(HttpHeaders.AUTHORIZATION, bearer(login("usuarioa@x.mx"))))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON).content(body)
+        mvc.perform(AltaMueble.con(body)
                 .header(HttpHeaders.AUTHORIZATION, bearer(login("admin@x.mx"))))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/api/bienes/muebles").contentType(MediaType.APPLICATION_JSON).content(body)
+        mvc.perform(AltaMueble.con(body)
                 .header(HttpHeaders.AUTHORIZATION, bearer(login("patrimonio@x.mx"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.noControlInventario").value("N-1"));
@@ -283,8 +283,6 @@ class SeguridadYTraspasosTests {
 
         BienMueble actualizado = muebles.findById(bienA.getId()).orElseThrow();
         assertThat(actualizado.getArea().getId()).isEqualTo(areaB.getId());
-        // El resguardo pasa al titular del área destino
-        assertThat(actualizado.getServidorPublico()).isEqualTo("Titular de Planeación del Desarrollo Urbano");
 
         // El área destino ya ve el bien y el área origen ya no
         mvc.perform(get("/api/bienes/muebles").header(HttpHeaders.AUTHORIZATION, bearer(tokenA)))
@@ -446,7 +444,6 @@ class SeguridadYTraspasosTests {
         b.setDescripcion(descripcion);
         b.setMarca("AOC");
         b.setEstado("BUENO");
-        b.setServidorPublico("Servidor Origen");
         b.setDocumentoSoporte("FACTURA");
         b.setNoFactura("F 168");
         b.setCosto(new BigDecimal("1500.00"));
